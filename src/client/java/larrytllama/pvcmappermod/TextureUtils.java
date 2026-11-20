@@ -4,7 +4,6 @@ import larrytllama.pvcmappermod.utils.ResIdentifier;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 
 import java.io.IOException;
@@ -58,7 +57,7 @@ public class TextureUtils {
             protected boolean removeEldestEntry(java.util.Map.Entry<String, ResIdentifier> eldest) {
                 if (size() > MAX_CACHED_TILES) {
                     ResIdentifier id = eldest.getValue();
-                    net.minecraft.client.Minecraft.getInstance().getTextureManager().release(id.get());
+                    CompatUtils.releaseDynamicTexture(id);
                     activeTiles.decrementAndGet();
                     return true;
                 }
@@ -137,7 +136,7 @@ public class TextureUtils {
     public static void clearCache() {
         Minecraft.getInstance().execute(() -> {
             for (ResIdentifier id : tileCache.values()) {
-                Minecraft.getInstance().getTextureManager().release(id.get());
+                CompatUtils.releaseDynamicTexture(id);
                 activeTiles.decrementAndGet();
             }
             tileCache.clear();
@@ -202,10 +201,8 @@ public class TextureUtils {
             NativeImage finalImage = image;
             Minecraft.getInstance().execute(() -> {
                 String idStr = "remote_" + Integer.toHexString(urlString.hashCode());
-                DynamicTexture dynamicTexture = new DynamicTexture(() -> idStr, finalImage);
-                //dynamicTexture
                 ResIdentifier resourceLocation = ResIdentifier.of("pvcmappermod", idStr);
-                Minecraft.getInstance().getTextureManager().register(resourceLocation.get(), dynamicTexture);
+                CompatUtils.registerDynamicTexture(resourceLocation, idStr, finalImage);
                 tileCache.put(urlString, resourceLocation);
                 
                 int currentTiles = activeTiles.incrementAndGet();

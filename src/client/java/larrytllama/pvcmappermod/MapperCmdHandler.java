@@ -13,11 +13,6 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 
-/*? if <26.1 {*/
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
-/*?} else {*/
-/*import net.fabricmc.fabric.api.client.command.v2.ClientCommands;*/
-/*?}*/
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
@@ -388,14 +383,13 @@ public class MapperCmdHandler {
         return builder.buildFuture();
     };
 
-    /*? if >=26.1 {*/
-    /*private static class ClientCommandManager {
-        public static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource> literal(String name) {
-            return ClientCommands.literal(name);
+    private static class ClientCommandManager {
+        public static com.mojang.brigadier.builder.LiteralArgumentBuilder<FabricClientCommandSource> literal(String name) {
+            return com.mojang.brigadier.builder.LiteralArgumentBuilder.literal(name);
         }
-        public static <T> com.mojang.brigadier.builder.RequiredArgumentBuilder<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource, T> argument(String name, com.mojang.brigadier.arguments.ArgumentType<T> type) {
-            return ClientCommands.argument(name, type);
+
+        public static <T> com.mojang.brigadier.builder.RequiredArgumentBuilder<FabricClientCommandSource, T> argument(String name, com.mojang.brigadier.arguments.ArgumentType<T> type) {
+            return com.mojang.brigadier.builder.RequiredArgumentBuilder.argument(name, type);
         }
-    }*/
-    /*?}*/
+    }
 }

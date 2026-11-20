@@ -29,10 +29,6 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-//? if <26.1 {
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-//?} else {
-/*import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;*///?}
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -59,9 +55,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
-//?if >=26.1{
-/* import net.fabricmc.fabric.api.client.screen.v1.Screens; */
-//?}
 
 public class PVCMapperModClient implements ClientModInitializer {
     public Category MOD_CATEGORY = Category.register(ResIdentifier.of("pvcmappermod", "category").get());
@@ -360,11 +353,7 @@ public class PVCMapperModClient implements ClientModInitializer {
             if(inLevelTicks == 40) {
                 inLevelTicks = 0;
                 // Janky AF Terra2 detector with the tab list (of all things)
-                PlayerTabOverlay tabList = Minecraft.getInstance().gui.
-                    //? if >=26.2 {
-                    /*hud.*/
-                    //?}
-                    getTabList();
+                PlayerTabOverlay tabList = CompatUtils.getTabList();
                 
                 // Check against IP if in server
                 if( Minecraft.getInstance().getConnection().getServerData() != null && 

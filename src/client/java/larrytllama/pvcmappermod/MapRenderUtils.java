@@ -13,7 +13,6 @@ import java.util.List;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 public class MapRenderUtils {
@@ -204,7 +203,7 @@ public class MapRenderUtils {
         context.pose().translate(screenX, screenY);
         // Center 7px-wide arrow and place bottom tip on point
         context.pose().translate(-4.5f, -8.0f);
-        context.blit(RenderPipelines.GUI_TEXTURED, TARGET_POINT.get(), 0, 0, 0, 0, 8, 8, 8, 8);
+        GraphicsHelper.blit(context, TARGET_POINT, 0, 0, 0, 0, 8, 8, 8, 8);
         context.pose().popMatrix();
     }
 }

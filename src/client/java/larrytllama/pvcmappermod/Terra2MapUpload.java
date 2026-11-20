@@ -36,9 +36,9 @@ public class Terra2MapUpload {
                     bs.is(Blocks.SHORT_GRASS) || 
                     bs.is(Blocks.TALL_GRASS) || 
                     bs.is(Blocks.FERN)) {
-                    cd.data[z][x].c = chunk.getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2).value().getGrassColor(pos.getX(), pos.getZ());//BiomeColors.getAverageGrassColor(chunk.getLevel(), pos);
+                    cd.data[z][x].c = chunk.getLevel().getBiome(pos).value().getGrassColor(pos.getX(), pos.getZ());//BiomeColors.getAverageGrassColor(chunk.getLevel(), pos);
                 } else if (bs.is(net.minecraft.world.level.block.Blocks.WATER)) {
-                    cd.data[z][x].c = chunk.getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2).value().getWaterColor();//BiomeColors.getAverageWaterColor(chunk.getLevel(), pos);
+                    cd.data[z][x].c = chunk.getLevel().getBiome(pos).value().getWaterColor();//BiomeColors.getAverageWaterColor(chunk.getLevel(), pos);
                 } else {
                     // Standard solid block fallback
                     cd.data[z][x].c = bs.getMapColor(chunk.getLevel(), pos).col;

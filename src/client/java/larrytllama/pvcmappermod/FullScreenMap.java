@@ -28,16 +28,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.Checkbox.Builder;
 import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 
 public class FullScreenMap extends Screen {
     private PlayerFetchUtils pfu;
@@ -671,17 +668,17 @@ public class FullScreenMap extends Screen {
             hoverPlayerName = player.name;
         }
 
-        context.blit(RenderPipelines.GUI_TEXTURED, hoverPlayerFace.get(),
+        GraphicsHelper.blit(context, hoverPlayerFace,
                 x + TooltipRenderUtil.PADDING_LEFT + minecraft.font.width(content.get(0)) + 1,
                 y + TooltipRenderUtil.PADDING_TOP, 8, 8, 8, 8, 64, 64);
-        context.blit(RenderPipelines.GUI_TEXTURED, hoverPlayerFace.get(),
+        GraphicsHelper.blit(context, hoverPlayerFace,
                 x + TooltipRenderUtil.PADDING_LEFT + minecraft.font.width(content.get(0)) + 1,
                 y + TooltipRenderUtil.PADDING_TOP, 40, 8, 8, 8, 64, 64);
 
         int hashed = UUID.fromString(player.uuid.replaceFirst("(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{12})", "$1-$2-$3-$4-$5")).hashCode();
         float[] hsv = java.awt.Color.RGBtoHSB((hashed >> 16) & 0xFF, (hashed >> 8) & 0xFF, hashed & 0xFF, null);
         int rgbout = 0xFF000000 | (java.awt.Color.HSBtoRGB(hsv[0], Math.max(0.4f, hsv[1]), 1.0f) & 0xFFFFFF);
-        context.blit(RenderPipelines.GUI_TEXTURED, LOCATOR_DOT.get(), x + Minecraft.getInstance().font.width(content.get(0)) + 13, y + TooltipRenderUtil.PADDING_TOP, 0, 0, 8, 8, 9, 9, rgbout);
+        GraphicsHelper.blit(context, LOCATOR_DOT, x + Minecraft.getInstance().font.width(content.get(0)) + 13, y + TooltipRenderUtil.PADDING_TOP, 0, 0, 8, 8, 9, 9, rgbout);
     }
 
     // Improved drawLine
@@ -725,9 +722,19 @@ public class FullScreenMap extends Screen {
     //? if <26.1 {
     @Override
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    //?} elif <26.4 {
+    /*
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    */
     //?} else {
-    /*@Override
-    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {*///?}
+    /*
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+    */
+    //?}
         if (overlayOpen && overlayFeature != null) {
             GraphicsHelper.drawString(context, minecraft.font, Component.literal("Press ESC to go back").withStyle(ChatFormatting.ITALIC), 5, 5, 0xFF555555);
             if(overlayItemType.equals("place")) {
@@ -743,16 +750,16 @@ public class FullScreenMap extends Screen {
                 }
                 
                 // Location
-                context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/link.png").get(), (this.width/2) + 8, 66 + descHeight, 0, 0, 12, 12, 12, 12);
+                GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/link.png"), (this.width/2) + 8, 66 + descHeight, 0, 0, 12, 12, 12, 12);
                 GraphicsHelper.drawString(context, minecraft.font, String.format("%s, %s in %s", overlayFeature.place.x, overlayFeature.place.z, pfu.prettyDimensionName(overlayFeature.place.dimension)), (this.width / 2) + 22, 68 + descHeight, 0xFFFFFFFF);
             
                 // Added by
-                context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/accessibility.png").get(), (this.width/2) + 8, 72 + descHeight + minecraft.font.lineHeight, 0, 0, 12, 12, 12, 12);
+                GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/accessibility.png"), (this.width/2) + 8, 72 + descHeight + minecraft.font.lineHeight, 0, 0, 12, 12, 12, 12);
                 GraphicsHelper.drawString(context, minecraft.font, String.format("Added by %s", overlayFeature.place.addedBy.name), (this.width / 2) + 22, 74 + descHeight + minecraft.font.lineHeight, 0xFFFFFFFF);
 
                 // Wiki Link
                 if(overlayFeature.place.wiki != null && overlayFeature.place.wiki.length() > 1) {
-                    context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/gui/sprites/toast/social_interactions.png").get(), (this.width/2) + 8, 76 + descHeight + (minecraft.font.lineHeight * 2), 0, 0, 12, 12, 12, 12);
+                    GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/gui/sprites/toast/social_interactions.png"), (this.width/2) + 8, 76 + descHeight + (minecraft.font.lineHeight * 2), 0, 0, 12, 12, 12, 12);
                     GraphicsHelper.drawString(context, minecraft.font, overlayFeature.place.wiki, (this.width / 2) + 22, 78 + descHeight + (minecraft.font.lineHeight * 2), 0xFFFFFFFF);
                 }
 
@@ -761,22 +768,22 @@ public class FullScreenMap extends Screen {
                 // Features
                 if(overlayFeature.place.features != null) {
                     if(overlayFeature.place.features.Public) {
-                        context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/new_realm.png").get(), (this.width/2) + 8, currentHeight, 0, 0, 24, 12, 24, 12);
+                        GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/new_realm.png"), (this.width/2) + 8, currentHeight, 0, 0, 24, 12, 24, 12);
                         GraphicsHelper.drawString(context, minecraft.font, "Made for public use", (this.width / 2) + 32, currentHeight + 2, 0xFFFFFFFF);
                         currentHeight += minecraft.font.lineHeight + 5;
                     }
                     if(overlayFeature.place.features.echest) {
-                        context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/item/ender_eye.png").get(), (this.width/2) + 14, currentHeight, 0, 0, 12, 12, 12, 12);
+                        GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/item/ender_eye.png"), (this.width/2) + 14, currentHeight, 0, 0, 12, 12, 12, 12);
                         GraphicsHelper.drawString(context, minecraft.font, "Has ender chest access nearby", (this.width / 2) + 32, currentHeight + 2, 0xFFFFFFFF);
                         currentHeight += minecraft.font.lineHeight + 5;
                     }
                     if(overlayFeature.place.features.portal) {
-                        context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/block/nether_portal.png").get(), (this.width/2) + 14, currentHeight, 0, 0, 12, 12, 12, 384);
+                        GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/block/nether_portal.png"), (this.width/2) + 14, currentHeight, 0, 0, 12, 12, 12, 384);
                         GraphicsHelper.drawString(context, minecraft.font, "Has nether portal access nearby", (this.width / 2) + 32, currentHeight + 2, 0xFFFFFFFF);
                         currentHeight += minecraft.font.lineHeight + 5;
                     }
                     if(overlayFeature.place.features.historical) {
-                        context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/item/clock_00.png").get(), (this.width/2) + 14, currentHeight, 0, 0, 12, 12, 12, 12);
+                        GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/item/clock_00.png"), (this.width/2) + 14, currentHeight, 0, 0, 12, 12, 12, 12);
                         GraphicsHelper.drawString(context, minecraft.font, "Historical Place", (this.width / 2) + 32, currentHeight + 2, 0xFFFFFFFF);
                         currentHeight += minecraft.font.lineHeight + 5;
                     }
@@ -785,7 +792,7 @@ public class FullScreenMap extends Screen {
                 context.fill(this.width / 6, 63, (this.width / 2) - 10, 183, 0x70000000);
 
                 if(overlayImage != null) {
-                    context.blit(RenderPipelines.GUI_TEXTURED, overlayImage.get(), this.width / 6, 63, 0, 0, (this.width / 2) - (this.width / 6) - 10, 120, (this.width / 2) - (this.width / 6) - 10, 120);
+                    GraphicsHelper.blit(context, overlayImage, this.width / 6, 63, 0, 0, (this.width / 2) - (this.width / 6) - 10, 120, (this.width / 2) - (this.width / 6) - 10, 120);
                 } else {
                     GraphicsHelper.drawCenteredString(context, minecraft.font, overlayImageStatus, (((this.width / 2) - 10 - (this.width / 6)) / 2) + (this.width / 6), 121, 0xFFFFFFFF);
                 }
@@ -805,23 +812,23 @@ public class FullScreenMap extends Screen {
                     }
 
                     // Location
-                    context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/link.png").get(), (this.width/2) + 8, 66 + descHeight, 0, 0, 12, 12, 12, 12);
+                    GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/link.png"), (this.width/2) + 8, 66 + descHeight, 0, 0, 12, 12, 12, 12);
                     GraphicsHelper.drawString(context, minecraft.font, String.format("%s, %s in %s", overlayFeature.area.x, overlayFeature.area.z, pfu.prettyDimensionName(overlayFeature.area.dimension)), (this.width / 2) + 22, 68 + descHeight, 0xFFFFFFFF);
                 
                     // Added by
-                    context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/accessibility.png").get(), (this.width/2) + 8, 72 + descHeight + minecraft.font.lineHeight, 0, 0, 12, 12, 12, 12);
+                    GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/gui/sprites/icon/accessibility.png"), (this.width/2) + 8, 72 + descHeight + minecraft.font.lineHeight, 0, 0, 12, 12, 12, 12);
                     GraphicsHelper.drawString(context, minecraft.font, String.format("Added by %s", overlayFeature.area.addedBy.username), (this.width / 2) + 22, 74 + descHeight + minecraft.font.lineHeight, 0xFFFFFFFF);
 
                     // Wiki Link
                     if(overlayFeature.area.wiki != null && overlayFeature.area.wiki.length() > 1) {
-                        context.blit(RenderPipelines.GUI_TEXTURED, ResIdentifier.of("minecraft", "textures/gui/sprites/toast/social_interactions.png").get(), (this.width/2) + 8, 76 + descHeight + (minecraft.font.lineHeight * 2), 0, 0, 12, 12, 12, 12);
+                        GraphicsHelper.blit(context, ResIdentifier.of("minecraft", "textures/gui/sprites/toast/social_interactions.png"), (this.width/2) + 8, 76 + descHeight + (minecraft.font.lineHeight * 2), 0, 0, 12, 12, 12, 12);
                         GraphicsHelper.drawString(context, minecraft.font, overlayFeature.area.wiki, (this.width / 2) + 22, 78 + descHeight + (minecraft.font.lineHeight * 2), 0xFFFFFFFF);
                     }
 
                     context.fill(this.width / 6, 63, (this.width / 2) - 10, 183, 0x70000000);
 
                     if(overlayImage != null) {
-                        context.blit(RenderPipelines.GUI_TEXTURED, overlayImage.get(), this.width / 6, 63, 0, 0, (this.width / 2) - (this.width / 6) - 10, 120, (this.width / 2) - (this.width / 6) - 10, 120);
+                        GraphicsHelper.blit(context, overlayImage, this.width / 6, 63, 0, 0, (this.width / 2) - (this.width / 6) - 10, 120, (this.width / 2) - (this.width / 6) - 10, 120);
                     } else {
                         GraphicsHelper.drawCenteredString(context, minecraft.font, overlayImageStatus, (((this.width / 2) - 10 - (this.width / 6)) / 2) + (this.width / 6), 121, 0xFFFFFFFF);
                     }
@@ -866,7 +873,7 @@ public class FullScreenMap extends Screen {
             // Iterate thru visible tiles
             double xOffsetFromTileStart = MapRenderUtils.worldToLocalTileCoordinate(worldLeft, renderTileSize);
             double zOffsetFromTileStart = MapRenderUtils.worldToLocalTileCoordinate(worldTop, renderTileSize);
-            context.scissorStack.push(new ScreenRectangle(0, 0, this.width, this.height - bottomMapOffset));
+            context.enableScissor(0, 0, this.width, this.height - bottomMapOffset);
             for (int iX = topLeftTileX; iX < bottomRightTileX; iX++) {
                 for (int iZ = topLeftTileZ; iZ < bottomRightTileZ; iZ++) {
                     String thisDimension = currentDimension.equals("minecraft_terra2") && sp.useDarkTiles ? "minecraft_terra2_night" : currentDimension;
@@ -882,8 +889,8 @@ public class FullScreenMap extends Screen {
                             (float) ((topLeftZ - (zOffsetFromTileStart * scale)) + // All the same
                                     ((iZ - topLeftTileZ) * drawSize)) // For the Z axis
                     );
-                    context.blit(
-                            RenderPipelines.GUI_TEXTURED, tile.get(), // Render tile with the following x pos:
+                    GraphicsHelper.blit(
+                            context, tile, // Render tile with the following x pos:
                             0, 0,
                             0, 0, // u/v
                             drawSize, drawSize, // width/height
@@ -1019,7 +1026,7 @@ public class FullScreenMap extends Screen {
                     context.pose().pushMatrix();
                     context.pose().translate((float) ((feature.x - x) * scale), (float) ((feature.z - z) * scale));
                     context.pose().translate(-4, -4);
-                    context.blit(RenderPipelines.GUI_TEXTURED, pfu.getPlaceIcon(feature.type).get(), 0, 0, 0, 0, 8, 8, 8, 8);
+                    GraphicsHelper.blit(context, pfu.getPlaceIcon(feature.type), 0, 0, 0, 0, 8, 8, 8, 8);
                     context.pose().popMatrix();
                 } else if (feature.featureType.equals("area") && sp.showAreas) {
                     context.pose().pushMatrix();
@@ -1033,7 +1040,7 @@ public class FullScreenMap extends Screen {
                     context.pose().pushMatrix();
                     context.pose().translate((float) ((feature.x - x) * scale), (float) ((feature.z - z) * scale));
                     context.pose().translate(-4, -4);
-                    context.blit(RenderPipelines.GUI_TEXTURED, pfu.getPortalIcon(feature.type).get(), 0, 0, 0, 0, 8, 8, 8, 8);
+                    GraphicsHelper.blit(context, pfu.getPortalIcon(feature.type), 0, 0, 0, 0, 8, 8, 8, 8);
                     context.pose().popMatrix();
                 }
             }
@@ -1089,9 +1096,9 @@ public class FullScreenMap extends Screen {
                                 break;
                         }
                         }
-                        context.blit(
-                                RenderPipelines.GUI_TEXTURED,
-                                playerMarkerChoice.get(),
+                        GraphicsHelper.blit(
+                                context,
+                                playerMarkerChoice,
                                 0, 0, 0, 0, 8, 8, 8, 8);
                         context.pose().popMatrix();
 
@@ -1109,7 +1116,7 @@ public class FullScreenMap extends Screen {
             if(coords == null) coords = Component.literal("--, --");
             context.fill(2, this.height - bottomMapOffset - minecraft.font.lineHeight - 4, 6 + minecraft.font.width(coords.getString()), this.height - bottomMapOffset - 1, 0xB0000000);
             GraphicsHelper.drawString(context, minecraft.font, currentLocationCoordinates, 4, this.height - bottomMapOffset - minecraft.font.lineHeight - 2, 0xFFFFFFFF);
-            context.scissorStack.pop();
+            context.disableScissor();
 
             // Tooltips
             if (hoveredPlayer != null && sp.showPlayers) {
@@ -1160,7 +1167,7 @@ public class FullScreenMap extends Screen {
 
             // 387x50
             if (sponsorBanner != null) {
-                context.blit(RenderPipelines.GUI_TEXTURED, sponsorBanner.get(), 3, this.height - 28, 0, 0, 193, 25, 193, 25);
+                GraphicsHelper.blit(context, sponsorBanner, 3, this.height - 28, 0, 0, 193, 25, 193, 25);
                 if (drawSponsorTooltip) {
                     MapRenderUtils.drawTooltipComponent(context, sponsorHoverText, mouseX, mouseY);
                 }
@@ -1175,17 +1182,24 @@ public class FullScreenMap extends Screen {
             // Draw button builders
             //? if <26.1 {
             super.render(context, mouseX, mouseY, delta);
+            //?} elif <26.4 {
+            /*
+            super.extractRenderState(context, mouseX, mouseY, delta);
+            */
             //?} else {
-            /*super.extractRenderState(context, mouseX, mouseY, delta);*///?}
+            /*
+            super.extractRenderState(context);
+            */
+            //?}
             // Draw on top of buttons
-            context.blit(RenderPipelines.GUI_TEXTURED, searchIcon.get(), this.width - 21, 9, 0, 0, 12, 12, 12, 12);
-            context.blit(RenderPipelines.GUI_TEXTURED, settingsIcon.get(), this.width - 21, 34, 0, 0, 12, 12, 12, 12);
-            context.blit(RenderPipelines.GUI_TEXTURED, compassIcon.get(), this.width - 21, this.height - bottomMapOffset - 21, 0, 0, 12, 12, 12, 12);
-            context.blit(RenderPipelines.GUI_TEXTURED, hopperIcon.get(), 9, 94, 0, 0, 12, 12, 12, 12);
+            GraphicsHelper.blit(context, searchIcon, this.width - 21, 9, 0, 0, 12, 12, 12, 12);
+            GraphicsHelper.blit(context, settingsIcon, this.width - 21, 34, 0, 0, 12, 12, 12, 12);
+            GraphicsHelper.blit(context, compassIcon, this.width - 21, this.height - bottomMapOffset - 21, 0, 0, 12, 12, 12, 12);
+            GraphicsHelper.blit(context, hopperIcon, 9, 94, 0, 0, 12, 12, 12, 12);
 
             // Zoom level number
-            context.blit(RenderPipelines.GUI_TEXTURED,
-                    ResIdentifier.of("minecraft", "textures/gui/sprites/widget/checkbox.png").get(),
+            GraphicsHelper.blit(context,
+                    ResIdentifier.of("minecraft", "textures/gui/sprites/widget/checkbox.png"),
                     5, 30, 0, 0, 20, 20, 20, 20);
             GraphicsHelper.drawCenteredString(context, minecraft.font, String.format("%d", zoomlevel), 15, 35, 0xFFFFFFFF);
 
@@ -1277,33 +1291,33 @@ public class FullScreenMap extends Screen {
             sp.saveSettings();
             btn.active = false;
         }).bounds(30, 190, 30 + minecraft.font.width("Networks"), 20).tooltip(Tooltip.create(Component.literal("Save filters so they appear on the minimap."))).build();
-        filtersSave.visible = false;
+        CompatUtils.setVisible(filtersSave, false);
         filtersSave.active = false;
         this.addRenderableWidget(filtersSave);
         Checkbox placesCheckbox = Checkbox.builder(Component.literal("Places"), minecraft.font).selected(sp.showPlaces).onValueChange((checkbox, bl) -> {sp.showPlaces = bl; filtersSave.active = true;}).pos(30, 90).build();
-        placesCheckbox.visible = false;
+        CompatUtils.setVisible(placesCheckbox, false);
         this.addRenderableWidget(placesCheckbox);
         Checkbox areasCheckbox = Checkbox.builder(Component.literal("Areas"), minecraft.font).selected(sp.showAreas).onValueChange((checkbox, bl) -> {sp.showAreas = bl; filtersSave.active = true;}).pos(30, 110).build();
-        areasCheckbox.visible = false;
+        CompatUtils.setVisible(areasCheckbox, false);
         this.addRenderableWidget(areasCheckbox);
         Checkbox networksCheckbox = Checkbox.builder(Component.literal("Networks"), minecraft.font).selected(sp.showNetworks).onValueChange((checkbox, bl) -> {sp.showNetworks = bl; filtersSave.active = true;}).pos(30, 130).build();
-        networksCheckbox.visible = false;
+        CompatUtils.setVisible(networksCheckbox, false);
         this.addRenderableWidget(networksCheckbox);
         Checkbox playersCheckbox = Checkbox.builder(Component.literal("Players"), minecraft.font).selected(sp.showPlayers).onValueChange((checkbox, bl) -> {sp.showPlayers = bl; filtersSave.active = true;}).pos(30, 150).build();
-        playersCheckbox.visible = false;
+        CompatUtils.setVisible(playersCheckbox, false);
         this.addRenderableWidget(playersCheckbox);
         Checkbox claimsCheckbox = Checkbox.builder(Component.literal("Claims"), minecraft.font).selected(sp.showClaims).onValueChange((checkbox, bl) -> {sp.showClaims = bl; resetClaims(); filtersSave.active = true;}).pos(30, 170).build();
-        claimsCheckbox.visible = false;
+        CompatUtils.setVisible(claimsCheckbox, false);
         this.addRenderableWidget(claimsCheckbox);
 
         Button filterBtn = Button.builder(Component.nullToEmpty(""), (btn) -> {
             showFilters = !showFilters;
-            placesCheckbox.visible = showFilters;
-            areasCheckbox.visible = showFilters;
-            networksCheckbox.visible = showFilters;
-            playersCheckbox.visible = showFilters;
-            claimsCheckbox.visible = showFilters;
-            filtersSave.visible = showFilters;
+            CompatUtils.setVisible(placesCheckbox, showFilters);
+            CompatUtils.setVisible(areasCheckbox, showFilters);
+            CompatUtils.setVisible(networksCheckbox, showFilters);
+            CompatUtils.setVisible(playersCheckbox, showFilters);
+            CompatUtils.setVisible(claimsCheckbox, showFilters);
+            CompatUtils.setVisible(filtersSave, showFilters);
         }).bounds(5, 90, 20, 20).tooltip(Tooltip.create(Component.literal("Filters"))).build();
 
         Button negZoomBtn = Button.builder(Component.nullToEmpty("-"), (btn) -> {

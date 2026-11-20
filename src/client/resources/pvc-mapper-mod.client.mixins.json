@@ -7,9 +7,6 @@
 		"ServerListMixin",
 		"ServerListEntryMixin",
 		"JoinMultiplayerScreenInvoker"
-		//? if >=26.1 {
-		/*,"GuiAccessor"*/
-		//?}
 	],
 	"injectors": {
 		"defaultRequire": 1

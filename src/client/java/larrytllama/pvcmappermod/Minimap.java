@@ -18,7 +18,6 @@ import java.util.concurrent.CompletableFuture;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.gson.Gson;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -33,7 +32,6 @@ import net.minecraft.client.gui.GuiGraphics;
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;*///?}
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -271,13 +269,13 @@ public class Minimap {
         }
         MapRenderUtils.drawTooltipString(context, tooltipText, tooltipX, 8);
 
-        context.blit(RenderPipelines.GUI_TEXTURED, playerTooltipSkin.get(), tooltipX + mcfont.width(text.get(0)) + 1, 8, 8, 8, 8, 8, 64, 64);
-        context.blit(RenderPipelines.GUI_TEXTURED, playerTooltipSkin.get(), tooltipX + mcfont.width(text.get(0)) + 1, 8, 40, 8, 8, 8, 64, 64 );
+        GraphicsHelper.blit(context, playerTooltipSkin, tooltipX + mcfont.width(text.get(0)) + 1, 8, 8, 8, 8, 8, 64, 64);
+        GraphicsHelper.blit(context, playerTooltipSkin, tooltipX + mcfont.width(text.get(0)) + 1, 8, 40, 8, 8, 8, 64, 64);
 
         int hashed = UUID.fromString(uuid.replaceFirst("(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{12})", "$1-$2-$3-$4-$5")).hashCode();
         float[] hsv = Color.RGBtoHSB((hashed >> 16) & 0xFF, (hashed >> 8) & 0xFF, hashed & 0xFF, null);
         int rgbout = 0xFF000000 | (Color.HSBtoRGB(hsv[0], Math.max(0.4f, hsv[1]), 1.0f) & 0xFFFFFF);
-        context.blit(RenderPipelines.GUI_TEXTURED, LOCATOR_DOT.get(), tooltipX + mcfont.width(text.get(0)) + 11, 8, 0, 0, 8, 8, 9, 9, rgbout);
+        GraphicsHelper.blit(context, LOCATOR_DOT, tooltipX + mcfont.width(text.get(0)) + 11, 8, 0, 0, 8, 8, 9, 9, rgbout);
     }
 
     private String lastDimension = "";
@@ -327,7 +325,18 @@ public class Minimap {
         }
     }
 
-    public void render(/*? if <26.1 {*/GuiGraphics/*?} else {*//*GuiGraphicsExtractor*//*?}*/ context, DeltaTracker tickCounter) {
+    //? if <26.1 {
+    public void render(GuiGraphics context, DeltaTracker tickCounter) {
+    //?} elif <26.4 {
+    /*
+    public void render(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+    */
+    //?} else {
+    /*
+    public void render(GuiGraphicsExtractor context) {
+        DeltaTracker tickCounter = context.deltaTracker();
+    */
+    //?}
         if(!sp.showInOtherPlaces && !(Minecraft.getInstance().getConnection().getServerData() != null && Minecraft.getInstance().getConnection().getServerData().ip.contains("peacefulvanilla.club"))) {
             return;
         }
@@ -353,7 +362,7 @@ public class Minimap {
         context.pose().scale((float)(sp.minimapScale), (float)(sp.minimapScale));
         context.pose().translate(-cx, -cy);//this.sp.minimapScale, this.sp.minimapScale);
 
-        context.blit(RenderPipelines.GUI_TEXTURED, MAP_BG.get(), topLeftX - 5, topLeftZ - 5, 0, 0, minimapTileSize + 10,
+        GraphicsHelper.blit(context, MAP_BG, topLeftX - 5, topLeftZ - 5, 0, 0, minimapTileSize + 10,
                 minimapTileSize + 10, 16, 16);
 
         if(isLoadingIn) {
@@ -513,7 +522,7 @@ public class Minimap {
             double drawZ = (divZ + 0 - tileZ) * drawSize - viewZ;
             context.pose().pushMatrix();
             context.pose().translate((float) (topLeftX + drawX), (float) (topLeftZ + drawZ));
-            context.blit(RenderPipelines.GUI_TEXTURED, tex.get(), 0, 0, 0, 0, drawSize,
+            GraphicsHelper.blit(context, tex, 0, 0, 0, 0, drawSize,
                     drawSize, drawSize, drawSize);
             context.pose().popMatrix();
         }
@@ -527,7 +536,7 @@ public class Minimap {
             double drawZ = (divZ + 0 - tileZ) * drawSize - viewZ;
             context.pose().pushMatrix();
             context.pose().translate((float) (topLeftX + drawX), (float) (topLeftZ + drawZ));
-            context.blit(RenderPipelines.GUI_TEXTURED, tex.get(), 0, 0, 0, 0, drawSize,
+            GraphicsHelper.blit(context, tex, 0, 0, 0, 0, drawSize,
                     drawSize, drawSize, drawSize);
             context.pose().popMatrix();
         }
@@ -541,7 +550,7 @@ public class Minimap {
             double drawZ = (divZ + 1 - tileZ) * drawSize - viewZ;
             context.pose().pushMatrix();
             context.pose().translate((float) (topLeftX + drawX), (float) (topLeftZ + drawZ));
-            context.blit(RenderPipelines.GUI_TEXTURED, tex.get(), 0, 0, 0, 0, drawSize,
+            GraphicsHelper.blit(context, tex, 0, 0, 0, 0, drawSize,
                     drawSize, drawSize, drawSize);
             context.pose().popMatrix();
         }
@@ -555,7 +564,7 @@ public class Minimap {
             double drawZ = (divZ + 1 - tileZ) * drawSize - viewZ;
             context.pose().pushMatrix();
             context.pose().translate((float) (topLeftX + drawX), (float) (topLeftZ + drawZ));
-            context.blit(RenderPipelines.GUI_TEXTURED, tex.get(), 0, 0, 0, 0, drawSize,
+            GraphicsHelper.blit(context, tex, 0, 0, 0, 0, drawSize,
                     drawSize, drawSize, drawSize);
             context.pose().popMatrix();
         }
@@ -576,10 +585,8 @@ public class Minimap {
         context.disableScissor();
 
         // Check for mouse hover over the minimap
-        double mx = mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth()
-                / mc.getWindow().getScreenWidth();
-        double my = mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight()
-                / mc.getWindow().getScreenHeight();
+        double mx = mc.mouseHandler.getScaledXPos(mc.getWindow());
+        double my = mc.mouseHandler.getScaledYPos(mc.getWindow());
         int mouseX = (int) mx;
         int mouseY = (int) my;
         boolean mouseIsInMap = false;
@@ -629,9 +636,9 @@ public class Minimap {
                             placeMarkerChoice = GRAY_BANNER;
                             break;
                     }
-                    context.blit(
-                            RenderPipelines.GUI_TEXTURED,
-                            placeMarkerChoice.get(),
+                    GraphicsHelper.blit(
+                            context,
+                            placeMarkerChoice,
                             0, 0, 0, 0, 8, 8, 8, 8);
                     context.pose().popMatrix();
 
@@ -703,9 +710,9 @@ public class Minimap {
                     context.pose().rotate((float) Math.toRadians(player.yaw - 180));
                     context.pose().translate(-4, -4);
                     // Now draw their marker
-                    context.blit(
-                            RenderPipelines.GUI_TEXTURED,
-                            playerMarkerChoice.get(),
+                    GraphicsHelper.blit(
+                            context,
+                            playerMarkerChoice,
                             0, 0, 0, 0, 8, 8, 8, 8);
 
                     context.pose().popMatrix();
@@ -746,9 +753,9 @@ public class Minimap {
         context.pose().rotate(yawRad);
         // Move origin back
         context.pose().translate(-4, -4);
-        context.blit(
-                RenderPipelines.GUI_TEXTURED,
-                PLAYER.get(),
+        GraphicsHelper.blit(
+                context,
+                PLAYER,
                 0, 0,
                 0, 0, // u, v
                 8, 8, // draw size
@@ -756,7 +763,7 @@ public class Minimap {
         );
         context.pose().popMatrix();
 
-        if(!tooltipApplied && sp.minimapScale == 1.0 && (sp.showPlaces || sp.showPlayers) && /*? if <26.2 {*/mc.screen/*?} else {*//*mc.gui.screen()*//*?}*/ instanceof ChatScreen) {
+        if(!tooltipApplied && sp.minimapScale == 1.0 && (sp.showPlaces || sp.showPlayers) && CompatUtils.getScreen(mc) instanceof ChatScreen) {
             renderMinimapTooltip(context, List.of("Hover over the minimap's icons", "to view player or place details!"));
         }
 
@@ -782,7 +789,7 @@ public class Minimap {
                 tooltipX = 100;
             }
             List<String> cont = List.of();
-            if(/*? if <26.2 {*/mc.screen/*?} else {*//*mc.gui.screen()*//*?}*/ instanceof ChatScreen) {
+            if(CompatUtils.getScreen(mc) instanceof ChatScreen) {
                 cont = List.of(
                     String.format("%s %s %s", dp.directionArrow, dp.directionInstruction, dp.directionArrow),
                     String.format("in %dm", dp.directionDistance),

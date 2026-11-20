@@ -15,7 +15,6 @@ import com.google.gson.Gson;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 
 class SponsorBanner {
@@ -66,9 +65,8 @@ public class SponsorUtils {
                 image = NativeImage.read(input);
             }
             Minecraft.getInstance().execute(() -> {
-                DynamicTexture texture = new DynamicTexture(() -> idString, image);
                 ResIdentifier resourceLocation = ResIdentifier.of("pvcmappermod", idString);
-                Minecraft.getInstance().getTextureManager().register(resourceLocation.get(), texture);
+                CompatUtils.registerDynamicTexture(resourceLocation, idString, image);
                 callback.accept(resourceLocation);
             });
         } catch(Exception e) {

@@ -9,6 +9,10 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.gui.GuiGraphics;
 //?} else {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;*///?}
+//? if <26.4 {
+import net.minecraft.client.renderer.RenderPipelines;
+//?} else {
+/*import net.minecraft.client.gui.GuiPipeline;*///?}
 
 public class GraphicsHelper {
 
@@ -78,17 +82,38 @@ public class GraphicsHelper {
         /*TooltipRenderUtil.extractTooltipBackground(graphics, x, y, width, height, null);*///?}
     }
 
-    public static void vLine(/*? if <26.1 {*/GuiGraphics/*?} else {*//*GuiGraphicsExtractor*//*?}*/ graphics, int x, int y1, int y2, int color) {
-        //? if <26.1 {
-        graphics.vLine(x, y1, y2, color);
+    public static void blit(/*? if <26.1 {*/GuiGraphics/*?} else {*//*GuiGraphicsExtractor*//*?}*/ graphics, ResIdentifier texture, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
+        graphics.blit(
+            texture.get(),
+            x, y, x + width, y + height,
+            u / (float) textureWidth, (u + width) / (float) textureWidth,
+            v / (float) textureHeight, (v + height) / (float) textureHeight
+        );
+    }
+
+    public static void blit(/*? if <26.1 {*/GuiGraphics/*?} else {*//*GuiGraphicsExtractor*//*?}*/ graphics, ResIdentifier texture, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int color) {
+        //? if <26.4 {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture.get(), x, y, u, v, width, height, textureWidth, textureHeight, color);
         //?} else {
-        /*graphics.fill(x, y1, x + 1, y2, color);*///?}
+        /*graphics.blit(GuiPipeline.TEXTURED, texture.get(), x, y, u, v, width, height, textureWidth, textureHeight, color);*/
+        //?}
+    }
+
+    public static void vLine(/*? if <26.1 {*/GuiGraphics/*?} else {*//*GuiGraphicsExtractor*//*?}*/ graphics, int x, int y1, int y2, int color) {
+        if (y2 < y1) {
+            int tmp = y1;
+            y1 = y2;
+            y2 = tmp;
+        }
+        graphics.fill(x, y1, x + 1, y2, color);
     }
 
     public static void hLine(/*? if <26.1 {*/GuiGraphics/*?} else {*//*GuiGraphicsExtractor*//*?}*/ graphics, int x1, int x2, int y, int color) {
-        //? if <26.1 {
-        graphics.hLine(x1, x2, y, color);
-        //?} else {
-        /*graphics.fill(x1, y, x2, y + 1, color);*///?}
+        if (x2 < x1) {
+            int tmp = x1;
+            x1 = x2;
+            x2 = tmp;
+        }
+        graphics.fill(x1, y, x2, y + 1, color);
     }
 }

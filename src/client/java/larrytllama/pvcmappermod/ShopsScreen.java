@@ -16,8 +16,6 @@ import net.minecraft.client.input.KeyEvent;
 
 import net.minecraft.client.input.MouseButtonEvent;
 
-import net.minecraft.client.renderer.RenderPipelines;
-
 import net.minecraft.core.Holder;
 
 import net.minecraft.core.component.DataComponents;
@@ -33,14 +31,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
 import net.minecraft.resources.ResourceKey;
-
-//? if <1.21.11 {
-
-import net.minecraft.Util;
-
-//?} else {
-
-/*import net.minecraft.util.Util;*///?}
 
 import net.minecraft.world.item.Item;
 
@@ -59,8 +49,6 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.CycleButton;
 
 import net.minecraft.client.gui.components.EditBox;
-
-import net.minecraft.client.gui.components.Button.Builder;
 
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
@@ -208,7 +196,7 @@ public class ShopsScreen extends Screen {
 
 
 
-        searchBtn = new Button.Builder(Component.empty(), (b) -> {
+        searchBtn = Button.builder(Component.empty(), (b) -> {
 
             if(currentSearchMode.equals("item")) this.openWithItem(this.itemSearch.getValue());
 
@@ -379,7 +367,7 @@ public class ShopsScreen extends Screen {
 
                 
 
-                graphics.blit(RenderPipelines.GUI_TEXTURED, tile.get(), (512 * iX), (512 * iZ), 0, 0, 512, 512, 512, 512);
+                GraphicsHelper.blit(graphics, tile, (512 * iX), (512 * iZ), 0, 0, 512, 512, 512, 512);
 
             }
 
@@ -387,7 +375,7 @@ public class ShopsScreen extends Screen {
 
         graphics.pose().popMatrix();
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, villagerImg.get(), x + (width/2) - 8, y + (height/2) - 8, 0, 0, 16, 16, 16, 16 );
+        GraphicsHelper.blit(graphics, villagerImg, x + (width/2) - 8, y + (height/2) - 8, 0, 0, 16, 16, 16, 16 );
 
         graphics.disableScissor();
 
@@ -403,11 +391,31 @@ public class ShopsScreen extends Screen {
 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
 
+    //?} elif <26.4 {
+
+    /*
+
+    @Override
+
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+
+    */
+
     //?} else {
 
-    /*@Override
+    /*
 
-    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {*///?}
+    @Override
+
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+
+        int mouseX = graphics.mouseX();
+
+        int mouseY = graphics.mouseY();
+
+    */
+
+    //?}
 
         if (list.getSelected() != null) {
 
@@ -505,11 +513,25 @@ public class ShopsScreen extends Screen {
 
         super.render(graphics, mouseX, mouseY, delta);
 
+        //?} elif <26.4 {
+
+        /*
+
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+
+        */
+
         //?} else {
 
-        /*super.extractRenderState(graphics, mouseX, mouseY, delta);*///?}
+        /*
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SEARCH_ICON.get(), this.width - 32, this.height - 32, 0, 0, 12, 12, 12, 12);
+        super.extractRenderState(graphics);
+
+        */
+
+        //?}
+
+        GraphicsHelper.blit(graphics, SEARCH_ICON, this.width - 32, this.height - 32, 0, 0, 12, 12, 12, 12);
 
 
 
@@ -547,7 +569,7 @@ public class ShopsScreen extends Screen {
 
         if (sponsorBanner != null) {
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, sponsorBanner.get(), 10, this.height - 35, 0, 0, 193, 25, 193, 25);
+            GraphicsHelper.blit(graphics, sponsorBanner, 10, this.height - 35, 0, 0, 193, 25, 193, 25);
 
             if (drawSponsorTooltip) {
 
@@ -825,11 +847,11 @@ class MyList extends ContainerObjectSelectionList<MyList.Entry> {
 
             this.shopTrade = shopTrade;
 
-            Builder btn = Button.builder(Component.empty(), b -> {
+            this.button = Button.builder(Component.empty(), b -> {
 
                 runWhenActive.run();
 
-            }).width(width);
+            }).width(width).build();
 
             /*MutableComponent tooltiptext = Component.literal(shopTrade.price + "x " + ShopsHandler.IDToPrettyName(shopTrade.currency));
 
@@ -846,8 +868,6 @@ class MyList extends ContainerObjectSelectionList<MyList.Entry> {
             );*/
 
 
-
-            this.button = btn.build();
 
             this.runWhenActive = runWhenActive;
 
@@ -885,11 +905,31 @@ class MyList extends ContainerObjectSelectionList<MyList.Entry> {
 
         public void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float delta) {
 
+        //?} elif <26.4 {
+
+        /*
+
+        @Override
+
+        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+
+        */
+
         //?} else {
 
-        /*@Override
+        /*
 
-        public void extractContent(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {*///?}
+        @Override
+
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+
+            int mouseX = graphics.mouseX();
+
+            int mouseY = graphics.mouseY();
+
+        */
+
+        //?}
 
             int y = getContentY();
 
@@ -899,9 +939,23 @@ class MyList extends ContainerObjectSelectionList<MyList.Entry> {
 
 button.render(graphics, mouseX, mouseY, delta);
 
+//?} elif <26.4 {
+
+/*
+
+button.extractRenderState(graphics, mouseX, mouseY, delta);
+
+*/
+
 //?} else {
 
-/*button.extractRenderState(graphics, mouseX, mouseY, delta);*///?}
+/*
+
+button.extractRenderState(graphics);
+
+*/
+
+//?}
 
             
 
@@ -949,7 +1003,7 @@ button.render(graphics, mouseX, mouseY, delta);
 
                     if (item.isEmpty()) {
 
-                        graphics.blit(RenderPipelines.GUI_TEXTURED, UNKNOWN_ITEM.get(), 17, y + 3, 0, 0, 12, 12, 12, 12);
+                        GraphicsHelper.blit(graphics, UNKNOWN_ITEM, 17, y + 3, 0, 0, 12, 12, 12, 12);
 
                         if (isMouseOver(mouseX, mouseY, 17, y + 1, 16, 16)) {
 
@@ -979,7 +1033,7 @@ button.render(graphics, mouseX, mouseY, delta);
 
                 
 
-                graphics.blit(RenderPipelines.GUI_TEXTURED, UNKNOWN_ITEM.get(), 17, y + 3, 0, 0, 12, 12, 12, 12);
+                GraphicsHelper.blit(graphics, UNKNOWN_ITEM, 17, y + 3, 0, 0, 12, 12, 12, 12);
 
             }
 
@@ -1027,7 +1081,7 @@ button.render(graphics, mouseX, mouseY, delta);
 
                         if (item2.isEmpty()) {
 
-                            graphics.blit(RenderPipelines.GUI_TEXTURED, UNKNOWN_ITEM.get(), 37, y + 3, 0, 0, 12, 12, 12, 12);
+                            GraphicsHelper.blit(graphics, UNKNOWN_ITEM, 37, y + 3, 0, 0, 12, 12, 12, 12);
 
                             if (isMouseOver(mouseX, mouseY, 37, y + 1, 16, 16)) {
 
@@ -1053,7 +1107,7 @@ button.render(graphics, mouseX, mouseY, delta);
 
                 } catch(Exception e) {
 
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, UNKNOWN_ITEM.get(), 37, y + 3, 0, 0, 12, 12, 12, 12);
+                    GraphicsHelper.blit(graphics, UNKNOWN_ITEM, 37, y + 3, 0, 0, 12, 12, 12, 12);
 
                 }
 
@@ -1067,11 +1121,11 @@ button.render(graphics, mouseX, mouseY, delta);
 
             if (shopTrade.stock == 0) {
 
-                graphics.blit(RenderPipelines.GUI_TEXTURED, TRADE_ARROW_OOS.get(), 59, y + 4, 0, 0, 10, 10, 10, 10);
+                GraphicsHelper.blit(graphics, TRADE_ARROW_OOS, 59, y + 4, 0, 0, 10, 10, 10, 10);
 
             } else {
 
-                graphics.blit(RenderPipelines.GUI_TEXTURED, TRADE_ARROW.get(), 59, y + 4, 0, 0, 10, 10, 10, 10);
+                GraphicsHelper.blit(graphics, TRADE_ARROW, 59, y + 4, 0, 0, 10, 10, 10, 10);
 
             }
 
@@ -1113,7 +1167,7 @@ button.render(graphics, mouseX, mouseY, delta);
 
                     if (item3.isEmpty()) {
 
-                        graphics.blit(RenderPipelines.GUI_TEXTURED, UNKNOWN_ITEM.get(), 77, y + 3, 0, 0, 12, 12, 12, 12);
+                        GraphicsHelper.blit(graphics, UNKNOWN_ITEM, 77, y + 3, 0, 0, 12, 12, 12, 12);
 
                         if (isMouseOver(mouseX, mouseY, 77, y + 1, 16, 16)) {
 
@@ -1163,7 +1217,7 @@ button.render(graphics, mouseX, mouseY, delta);
 
                 LogUtils.error("Error rendering item in list", e);
 
-                graphics.blit(RenderPipelines.GUI_TEXTURED, UNKNOWN_ITEM.get(), 77, y + 3, 0, 0, 12, 12, 12, 12);
+                GraphicsHelper.blit(graphics, UNKNOWN_ITEM, 77, y + 3, 0, 0, 12, 12, 12, 12);
 
             }
 
